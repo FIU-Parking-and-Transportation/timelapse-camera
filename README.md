@@ -31,7 +31,6 @@ docker run --rm --init \
   -e RTSP_USERNAME=camera -e RTSP_PASSWORD=secret \
   -e RTSP_HOST=192.168.1.50 \
   -e STREAM_KEY=xxxx-xxxx-xxxx-xxxx-xxxx \
-  -e STREAM_PARAMS=? \
   start-livestream
 ```
 
@@ -55,8 +54,9 @@ docker run --rm --init -d --name timelapse \
 | `RTSP_USERNAME` | required | required | – |
 | `RTSP_PASSWORD` | required | required | – |
 | `RTSP_HOST` | required | required | – |
-| `STREAM_PARAMS` | required | – | – |
-| `STREAM_KEY` | optional | – | – |
+| `STREAM_KEY` | required | – | – |
+| `RETRY_DELAY` | optional | – | `5` |
+| `RTSP_TIMEOUT_US` | optional | – | `15000000` |
 | `SNAPSHOT_PATH` | – | optional | `/snapshots` |
 | `INTERVAL` | – | optional | `15` |
 | `FFMPEG_BIN` | optional | optional | `ffmpeg` |
@@ -86,7 +86,9 @@ ghcr.io/<lowercased owner>/<repo>:start-timelapse-{latest,<sha>}
 
 ## Notes
 
-- The scripts themselves are unchanged.
+- The livestream script reconnects automatically if ffmpeg exits (for example
+  when YouTube closes the RTMPS connection), waiting `RETRY_DELAY` seconds
+  between attempts.
 - `tini` is PID 1 so `docker stop` forwards `SIGTERM` to the script (the
   timelapse script's snapshot loop otherwise ignores it).
 - Running as uid `1000` keeps the container non-root; bind-mounted snapshot
